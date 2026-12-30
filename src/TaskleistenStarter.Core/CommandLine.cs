@@ -8,6 +8,7 @@ public sealed class CommandLine
     public bool EnsureSeeds { get; init; }
     public bool CreateShortcuts { get; init; }
     public string? ShortcutDirectory { get; init; }
+    public string? ForUser { get; init; }
 
     public static CommandLine Parse(IReadOnlyList<string> args)
     {
@@ -17,6 +18,7 @@ public sealed class CommandLine
         var seeds = false;
         var shortcuts = false;
         string? shortcutDir = null;
+        string? forUser = null;
 
         for (var i = 0; i < args.Count; i++)
         {
@@ -49,6 +51,10 @@ public sealed class CommandLine
             {
                 shortcutDir = RequireValue(args, ref i, arg);
             }
+            else if (arg is "--for-user")
+            {
+                forUser = RequireValue(args, ref i, arg);
+            }
         }
 
         return new CommandLine
@@ -58,7 +64,8 @@ public sealed class CommandLine
             UninstallAdminHelper = uninstall,
             EnsureSeeds = seeds,
             CreateShortcuts = shortcuts,
-            ShortcutDirectory = shortcutDir
+            ShortcutDirectory = shortcutDir,
+            ForUser = forUser
         };
     }
 

@@ -7,9 +7,28 @@ public static class AdminHelperControl
 {
     public const string TaskName = "TaskleistenStarter-AdminHelper";
 
-    public static bool IsHelperInstalled()
+    public static bool IsHelperInstalled() => GetHelperState() == AdminHelperState.Ready;
+
+    public static AdminHelperState GetHelperState()
     {
-        return File.Exists(AppPaths.InstalledHelperPath) && ScheduledTaskExists();
+        var taskState = QueryTaskState();
+        var helperExists = File.Exists(AppPaths.InstalledHelperPath);
+        if (taskState == AdminHelperState.Ready && helperExists)
+        {
+            return AdminHelperState.Ready;
+        }
+
+        if (taskState == AdminHelperState.AccessDenied)
+        {
+            return AdminHelperState.AccessDenied;
+        }
+
+        if (taskState == AdminHelperState.Ready && !helperExists)
+        {
+            return AdminHelperState.HelperMissing;
+        }
+
+        return AdminHelperState.NotInstalled;
     }
 
     public static bool ScheduledTaskExists()
@@ -33,6 +52,21 @@ public static class AdminHelperControl
         return process.ExitCode == 0;
     }
 
+    public static string AdminErrorPath =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TaskleistenStarter", "admin-last-error.txt");
+
+    public static void WriteAdminError(Exception ex)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(AdminErrorPath)!);
+            File.WriteAllText(AdminErrorPath, DateTime.Now.ToString("s") + Environment.NewLine + ex);
+        }
+        catch (Exception)
+        {
+        }
+    }
+
     public static bool IsCurrentProcessElevated()
     {
         using var identity = WindowsIdentity.GetCurrent();
@@ -40,7 +74,7 @@ public static class AdminHelperControl
         return principal.IsInRole(WindowsBuiltInRole.Administrator);
     }
 
-    public static void InstallFromElevatedProcess(string helperSourcePath)
+    public static void InstallFromElevatedProcess(string helperSourcePath, string? interactiveUser = null)
     {
         if (!IsCurrentProcessElevated())
         {
@@ -52,9 +86,14 @@ public static class AdminHelperControl
             throw new FileNotFoundException("Die Admin-Helfer-Datei wurde nicht gefunden.", helperSourcePath);
         }
 
+        var user = string.IsNullOrWhiteSpace(interactiveUser)
+            ? WindowsIdentity.GetCurrent().Name
+            : interactiveUser.Trim();
+
         Directory.CreateDirectory(AppPaths.InstalledHelperDirectory);
         CopyHelperPayload(helperSourcePath, AppPaths.InstalledHelperDirectory);
-        RegisterTask(AppPaths.InstalledHelperPath);
+        RegisterTask(AppPaths.InstalledHelperPath, user);
+        GrantTaskAccess(user);
     }
 
     public static void UninstallFromElevatedProcess()
@@ -160,9 +199,8 @@ public static class AdminHelperControl
         }
     }
 
-    private static void RegisterTask(string helperPath)
+    private static void RegisterTask(string helperPath, string user)
     {
-        var user = WindowsIdentity.GetCurrent().Name;
         var xmlPath = Path.Combine(Path.GetTempPath(), "TaskleistenStarter-AdminHelper.xml");
         File.WriteAllText(xmlPath, BuildTaskXml(helperPath, user), System.Text.Encoding.Unicode);
         try
@@ -206,6 +244,90 @@ public static class AdminHelperControl
             "</Settings>" +
             "<Actions Context=\"Author\"><Exec><Command>" + escapedPath + "</Command></Exec></Actions>" +
             "</Task>";
+    }
+
+    private static AdminHelperState QueryTaskState()
+    {
+        try
+        {
+            var schedulerType = Type.GetTypeFromProgID("Schedule.Service")
+                               ?? throw new InvalidOperationException("Die Aufgabenplanung ist nicht verfügbar.");
+            dynamic scheduler = Activator.CreateInstance(schedulerType)
+                                ?? throw new InvalidOperationException("Die Aufgabenplanung ist nicht verfügbar.");
+            scheduler.Connect();
+            var folder = scheduler.GetFolder("\\");
+            folder.GetTask(TaskName);
+            return AdminHelperState.Ready;
+        }
+        catch (Exception ex) when (IsTaskMissing(ex))
+        {
+            return AdminHelperState.NotInstalled;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return AdminHelperState.AccessDenied;
+        }
+        catch (Exception ex) when (IsAccessDenied(ex))
+        {
+            return AdminHelperState.AccessDenied;
+        }
+        catch (Exception)
+        {
+            return ScheduledTaskExists() ? AdminHelperState.Ready : AdminHelperState.NotInstalled;
+        }
+    }
+
+    private static void GrantTaskAccess(string user)
+    {
+        var sid = ((System.Security.Principal.SecurityIdentifier)new System.Security.Principal.NTAccount(user)
+            .Translate(typeof(System.Security.Principal.SecurityIdentifier))).Value;
+        var schedulerType = Type.GetTypeFromProgID("Schedule.Service")
+                           ?? throw new InvalidOperationException("Die Aufgabenplanung ist nicht verfügbar.");
+        dynamic scheduler = Activator.CreateInstance(schedulerType)
+                            ?? throw new InvalidOperationException("Die Aufgabenplanung ist nicht verfügbar.");
+        scheduler.Connect();
+        var folder = scheduler.GetFolder("\\");
+        var task = folder.GetTask(TaskName);
+        var sddl = "D:(A;;FA;;;SY)(A;;FA;;;BA)(A;;FRFX;;;" + sid + ")";
+        task.SetSecurityDescriptor(sddl, 0);
+    }
+
+    private static bool IsTaskMissing(Exception ex)
+    {
+        for (var current = ex; current is not null; current = current.InnerException)
+        {
+            if (current is FileNotFoundException)
+            {
+                return true;
+            }
+
+            if (current is System.Runtime.InteropServices.COMException com &&
+                (com.HResult == unchecked((int)0x80070002) || com.HResult == unchecked((int)0x8004130F)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsAccessDenied(Exception ex)
+    {
+        for (var current = ex; current is not null; current = current.InnerException)
+        {
+            if (current is UnauthorizedAccessException)
+            {
+                return true;
+            }
+
+            if (current is System.Runtime.InteropServices.COMException com &&
+                com.HResult == unchecked((int)0x80070005))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static void RunSchtasks(string arguments, bool ignoreErrors)

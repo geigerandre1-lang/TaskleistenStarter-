@@ -79,6 +79,14 @@ public sealed class AdminLaunchResult
     public string Error { get; set; } = "";
 }
 
+public enum AdminHelperState
+{
+    NotInstalled,
+    Ready,
+    HelperMissing,
+    AccessDenied
+}
+
 public sealed class ProfileSummary
 {
     public required string ProfileId { get; init; }

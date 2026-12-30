@@ -136,8 +136,9 @@ public sealed class AdminAndLaunchTests : IDisposable
         var parsed = CommandLine.Parse(new[] { "--profile", "Octoplant 2" });
         Assert.Equal("octoplant-2", parsed.ProfileId);
 
-        var install = CommandLine.Parse(new[] { "--install-admin-helper" });
+        var install = CommandLine.Parse(new[] { "--install-admin-helper", "--for-user", @"PC\Andre" });
         Assert.True(install.InstallAdminHelper);
+        Assert.Equal(@"PC\Andre", install.ForUser);
     }
 
     [Fact]

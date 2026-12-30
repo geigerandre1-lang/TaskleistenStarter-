@@ -43,7 +43,8 @@ public sealed class LaunchCoordinator
         };
         AdminStartPolicy.EnsureAllowed(config, request);
 
-        if (AdminHelperControl.IsHelperInstalled())
+        var helperState = AdminHelperControl.GetHelperState();
+        if (helperState == AdminHelperState.Ready)
         {
             try
             {
@@ -59,8 +60,16 @@ public sealed class LaunchCoordinator
             }
             catch (Exception ex) when (ex is not InvalidOperationException)
             {
+                AdminHelperControl.WriteAdminError(ex);
                 // Fall back to the normal Windows elevation prompt.
             }
+        }
+        else if (helperState is AdminHelperState.AccessDenied or AdminHelperState.HelperMissing)
+        {
+            var message = helperState == AdminHelperState.AccessDenied
+                ? "Die Aufgabe TaskleistenStarter-AdminHelper ist vorhanden, aber dieses Windows-Konto darf sie nicht starten. Der Administratorstart wird deshalb mit der normalen Windows-Abfrage versucht."
+                : "Die Aufgabe TaskleistenStarter-AdminHelper ist vorhanden, aber die Helferdatei fehlt: " + AppPaths.InstalledHelperPath;
+            AdminHelperControl.WriteAdminError(new InvalidOperationException(message));
         }
 
         ProgramStarter.StartElevatedWithUacPrompt(path, arguments, workingDirectory);
