@@ -44,7 +44,10 @@ public sealed class LaunchCoordinator
         AdminStartPolicy.EnsureAllowed(config, request);
 
         var helperState = AdminHelperControl.GetHelperState();
-        if (helperState == AdminHelperState.Ready)
+        var helperFilePresent = File.Exists(AppPaths.InstalledHelperPath);
+        var canTryHelper = helperState == AdminHelperState.Ready
+                           || (helperState == AdminHelperState.AccessDenied && helperFilePresent);
+        if (canTryHelper)
         {
             try
             {

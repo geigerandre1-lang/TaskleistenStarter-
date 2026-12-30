@@ -142,6 +142,23 @@ public sealed class AdminAndLaunchTests : IDisposable
     }
 
     [Fact]
+    public void InteractiveUser_KeepsExplicitSignedInAccount()
+    {
+        var session = InteractiveUser.TryGetSessionAccount();
+        Assert.False(string.IsNullOrWhiteSpace(session));
+        Assert.Equal(session, InteractiveUser.ResolveForSetup(session));
+        Assert.True(InteractiveUser.SameAccount(session!, InteractiveUser.CurrentAccount()));
+    }
+
+    [Fact]
+    public void InteractiveUser_UsesSessionAccountWhenRequestIsMissing()
+    {
+        var session = InteractiveUser.TryGetSessionAccount();
+        Assert.False(string.IsNullOrWhiteSpace(session));
+        Assert.Equal(session, InteractiveUser.ResolveForSetup(null));
+    }
+
+    [Fact]
     public void ShortcutResolver_ReadsTargetFromLnk()
     {
         var lnk = Path.Combine(_root, "cmd.lnk");

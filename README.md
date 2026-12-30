@@ -156,5 +156,5 @@ Voreinstellung: Eingabeaufforderung, PowerShell und Task-Manager, Standardstart 
 
 - Das automatische Anheften an die Taskleiste ist unter aktuellem Windows gesperrt; das Anheften bleibt ein manueller Schritt.
 - Platzhalterpfade müssen auf dem Zielrechner geprüft werden.
-- Der Admin-Helfer gilt für das Windows-Konto, das die Einrichtung bestätigt hat.
+- Der Admin-Helfer gilt für das angemeldete Windows-Konto. Die UAC-Abfrage darf mit einem anderen Administratorkonto bestätigt werden.
 - Ohne einmalige Einrichtung bleibt jeder Administratorstart bei der normalen UAC-Abfrage.

@@ -38,9 +38,7 @@ public partial class MainWindow : Window
         }
 
         UnlistedButton.Visibility = _config.AllowUnlistedAdministratorStart ? Visibility.Visible : Visibility.Collapsed;
-        HelperStatusText.Text = AdminHelperControl.IsHelperInstalled()
-            ? "Admin-Helfer ist eingerichtet: freigegebene Administratorstarts ohne erneute Abfrage."
-            : "Admin-Helfer ist noch nicht eingerichtet. Administratorstarts fragen dann jedes Mal per UAC nach. Einrichtung unter Einstellungen.";
+        HelperStatusText.Text = AdminHelperControl.DescribeHelperState();
 
         EntryList.Children.Clear();
         if (_config.Entries.Count == 0)

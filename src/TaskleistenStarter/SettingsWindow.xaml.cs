@@ -29,9 +29,7 @@ public partial class SettingsWindow : Window
 
     private void RefreshHelperStatus()
     {
-        HelperStatusText.Text = AdminHelperControl.IsHelperInstalled()
-            ? "Status: eingerichtet. Freigegebene Administratorstarts laufen ohne weitere UAC-Abfrage."
-            : "Status: nicht eingerichtet. Administratorstarts verwenden die normale Windows-Abfrage.";
+        HelperStatusText.Text = AdminHelperControl.DescribeHelperStateShort();
     }
 
     private void OnBrowseIcon(object sender, RoutedEventArgs e)
@@ -138,7 +136,7 @@ public partial class SettingsWindow : Window
             var psi = new ProcessStartInfo
             {
                 FileName = Environment.ProcessPath ?? "TaskleistenStarter.exe",
-                Arguments = "--install-admin-helper --for-user \"" + Environment.UserDomainName + "\\" + Environment.UserName + "\"",
+                Arguments = "--install-admin-helper --for-user \"" + InteractiveUser.CurrentAccount() + "\"",
                 UseShellExecute = true,
                 Verb = "runas"
             };
