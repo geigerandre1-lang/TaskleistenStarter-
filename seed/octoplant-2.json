@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "profileId": "octoplant-2",
+  "displayName": "Octoplant 2",
+  "iconPath": "",
+  "allowUnlistedAdministratorStart": false,
+  "entries": [
+    {
+      "id": "octoplant-2-main",
+      "description": "Octoplant Instanz 2",
+      "path": "C:\\Program Files\\Octoplant\\Octoplant.exe",
+      "arguments": "",
+      "workingDirectory": "C:\\Program Files\\Octoplant",
+      "iconPath": "",
+      "startAsAdministrator": false,
+      "allowNormalStart": true,
+      "allowAdministratorStart": true
+    }
+  ]
+}

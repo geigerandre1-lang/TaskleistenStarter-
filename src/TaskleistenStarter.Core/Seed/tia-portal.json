@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "profileId": "tia-portal",
+  "displayName": "TIA Portal",
+  "iconPath": "",
+  "allowUnlistedAdministratorStart": false,
+  "entries": [
+    {
+      "id": "tia-v14",
+      "description": "TIA Portal V14",
+      "path": "C:\\Program Files\\Siemens\\Automation\\Portal V14\\Bin\\Siemens.Automation.Portal.exe",
+      "arguments": "",
+      "workingDirectory": "",
+      "iconPath": "",
+      "startAsAdministrator": false,
+      "allowNormalStart": true,
+      "allowAdministratorStart": true
+    },
+    {
+      "id": "tia-v15",
+      "description": "TIA Portal V15",
+      "path": "C:\\Program Files\\Siemens\\Automation\\Portal V15\\Bin\\Siemens.Automation.Portal.exe",
+      "arguments": "",
+      "workingDirectory": "",
+      "iconPath": "",
+      "startAsAdministrator": false,
+      "allowNormalStart": true,
+      "allowAdministratorStart": true
+    },
+    {
+      "id": "tia-v15-1",
+      "description": "TIA Portal V15.1",
+      "path": "C:\\Program Files\\Siemens\\Automation\\Portal V15_1\\Bin\\Siemens.Automation.Portal.exe",
+      "arguments": "",
+      "workingDirectory": "",
+      "iconPath": "",
+      "startAsAdministrator": false,
+      "allowNormalStart": true,
+      "allowAdministratorStart": true
+    },
+    {
+      "id": "tia-v16",
+      "description": "TIA Portal V16",
+      "path": "C:\\Program Files\\Siemens\\Automation\\Portal V16\\Bin\\Siemens.Automation.Portal.exe",
+      "arguments": "",
+      "workingDirectory": "",
+      "iconPath": "",
+      "startAsAdministrator": false,
+      "allowNormalStart": true,
+      "allowAdministratorStart": true
+    },
+    {
+      "id": "tia-v17",
+      "description": "TIA Portal V17",
+      "path": "C:\\Program Files\\Siemens\\Automation\\Portal V17\\Bin\\Siemens.Automation.Portal.exe",
+      "arguments": "",
+      "workingDirectory": "",
+      "iconPath": "",
+      "startAsAdministrator": false,
+      "allowNormalStart": true,
+      "allowAdministratorStart": true
+    },
+    {
+      "id": "tia-v18",
+      "description": "TIA Portal V18",
+      "path": "C:\\Program Files\\Siemens\\Automation\\Portal V18\\Bin\\Siemens.Automation.Portal.exe",
+      "arguments": "",
+      "workingDirectory": "",
+      "iconPath": "",
+      "startAsAdministrator": false,
+      "allowNormalStart": true,
+      "allowAdministratorStart": true
+    },
+    {
+      "id": "tia-v19",
+      "description": "TIA Portal V19",
+      "path": "C:\\Program Files\\Siemens\\Automation\\Portal V19\\Bin\\Siemens.Automation.Portal.exe",
+      "arguments": "",
+      "workingDirectory": "",
+      "iconPath": "",
+      "startAsAdministrator": false,
+      "allowNormalStart": true,
+      "allowAdministratorStart": true
+    },
+    {
+      "id": "tia-v20",
+      "description": "TIA Portal V20",
+      "path": "C:\\Program Files\\Siemens\\Automation\\Portal V20\\Bin\\Siemens.Automation.Portal.exe",
+      "arguments": "",
+      "workingDirectory": "",
+      "iconPath": "",
+      "startAsAdministrator": false,
+      "allowNormalStart": true,
+      "allowAdministratorStart": true
+    },
+    {
+      "id": "tia-v21",
+      "description": "TIA Portal V21",
+      "path": "C:\\Program Files\\Siemens\\Automation\\Portal V21\\Bin\\Siemens.Automation.Portal.exe",
+      "arguments": "",
+      "workingDirectory": "",
+      "iconPath": "",
+      "startAsAdministrator": false,
+      "allowNormalStart": true,
+      "allowAdministratorStart": true
+    }
+  ]
+}

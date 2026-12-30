@@ -1,0 +1,76 @@
+<Window x:Class="TaskleistenStarter.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:TaskleistenStarter"
+        Title="Einstellungen"
+        Width="760"
+        Height="620"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgBrush}">
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Verknüpfung auf dem Desktop" Click="OnCreateShortcut"/>
+            <Button Content="Speichern" Click="OnSave" IsDefault="True"/>
+            <Button Content="Abbrechen" Click="OnCancel" IsCancel="True" Margin="0"/>
+        </StackPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="Instanz" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Profilkennung" VerticalAlignment="Center" Margin="0,0,8,8"/>
+                    <TextBox x:Name="ProfileIdBox" Grid.Column="1" IsReadOnly="True" Margin="0,0,0,8"/>
+                    <TextBlock Grid.Row="1" Text="Anzeigename" VerticalAlignment="Center" Margin="0,0,8,8"/>
+                    <TextBox x:Name="DisplayNameBox" Grid.Row="1" Grid.Column="1" Margin="0,0,0,8"/>
+                    <TextBlock Grid.Row="2" Text="Instanz-Symbol" VerticalAlignment="Center" Margin="0,0,8,8"/>
+                    <TextBox x:Name="IconPathBox" Grid.Row="2" Grid.Column="1" Margin="0,0,8,8"/>
+                    <Button Grid.Row="2" Grid.Column="2" Content="Durchsuchen…" Click="OnBrowseIcon" Margin="0,0,0,8"/>
+                </Grid>
+
+                <CheckBox x:Name="UnlistedBox" Margin="0,0,0,16"
+                          Content="Administratorstart auch für Programme erlauben, die nicht in der Liste stehen (Dateiauswahl zur Laufzeit)"/>
+
+                <DockPanel Margin="0,0,0,8">
+                    <TextBlock Text="Programme" FontSize="18" FontWeight="SemiBold" DockPanel.Dock="Left"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Hinzufügen" Click="OnAdd"/>
+                        <Button Content="Bearbeiten" Click="OnEdit"/>
+                        <Button Content="Entfernen" Click="OnRemove" Margin="0"/>
+                    </StackPanel>
+                </DockPanel>
+                <ListView x:Name="EntryList" Height="180" Margin="0,0,0,16" MouseDoubleClick="OnEdit">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="Beschreibung" Width="220" DisplayMemberBinding="{Binding Description}"/>
+                            <GridViewColumn Header="Pfad" Width="280" DisplayMemberBinding="{Binding Path}"/>
+                            <GridViewColumn Header="Admin-Standard" Width="110" DisplayMemberBinding="{Binding StartAsAdministrator, Converter={x:Static local:BoolJaNeinConverter.Instance}}"/>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+
+                <Border Background="White" Padding="12" BorderBrush="#D5DCE3" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="Einmalige Einrichtung: Administratorstart ohne erneute Abfrage" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"
+                                   Text="Windows fragt bei jedem Administratorstart nach, außer ein Helfer wurde einmal bewusst eingerichtet. Der Taskleisten-Starter legt dazu nach Ihrer UAC-Bestätigung eine Aufgabe in der Windows-Aufgabenplanung an. Der Helfer startet nur Programme, die dieses oder ein anderes Profil freigibt. Es werden keine Kennwörter gespeichert und UAC bleibt aktiv."/>
+                        <TextBlock x:Name="HelperStatusText" TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{StaticResource MutedBrush}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Admin-Helfer jetzt einrichten…" Click="OnInstallHelper"/>
+                            <Button Content="Admin-Helfer entfernen…" Click="OnUninstallHelper" Margin="0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

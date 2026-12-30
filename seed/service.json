@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "profileId": "service",
+  "displayName": "Service-Programme",
+  "iconPath": "",
+  "allowUnlistedAdministratorStart": true,
+  "entries": [
+    {
+      "id": "service-cmd",
+      "description": "Eingabeaufforderung (Administrator)",
+      "path": "C:\\Windows\\System32\\cmd.exe",
+      "arguments": "",
+      "workingDirectory": "C:\\Windows\\System32",
+      "iconPath": "",
+      "startAsAdministrator": true,
+      "allowNormalStart": true,
+      "allowAdministratorStart": true
+    },
+    {
+      "id": "service-powershell",
+      "description": "PowerShell (Administrator)",
+      "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "arguments": "",
+      "workingDirectory": "",
+      "iconPath": "",
+      "startAsAdministrator": true,
+      "allowNormalStart": true,
+      "allowAdministratorStart": true
+    },
+    {
+      "id": "service-taskmgr",
+      "description": "Task-Manager (Administrator)",
+      "path": "C:\\Windows\\System32\\Taskmgr.exe",
+      "arguments": "",
+      "workingDirectory": "C:\\Windows\\System32",
+      "iconPath": "",
+      "startAsAdministrator": true,
+      "allowNormalStart": true,
+      "allowAdministratorStart": true
+    }
+  ]
+}
