@@ -17,6 +17,8 @@ public static class AdminHelperControl
                 "Admin-Helfer ist eingerichtet: freigegebene Administratorstarts ohne erneute Abfrage.",
             AdminHelperState.AccessDenied =>
                 "Die Aufgabe TaskleistenStarter-AdminHelper ist vorhanden, aber dieses angemeldete Konto darf sie nicht lesen oder starten. Bitte den Admin-Helfer aus der normalen Anmeldung erneut einrichten.",
+            AdminHelperState.WrongAccount =>
+                "Die Aufgabe TaskleistenStarter-AdminHelper ist für ein anderes Windows-Konto eingetragen. Deshalb bleibt die Administrator-Anfrage liegen. Bitte den Admin-Helfer aus der normalen Anmeldung erneut einrichten.",
             AdminHelperState.HelperMissing =>
                 "Die Aufgabe TaskleistenStarter-AdminHelper ist vorhanden, aber die Helferdatei fehlt: " + AppPaths.InstalledHelperPath,
             _ =>
@@ -32,6 +34,8 @@ public static class AdminHelperControl
                 "Status: eingerichtet. Freigegebene Administratorstarts laufen ohne weitere UAC-Abfrage.",
             AdminHelperState.AccessDenied =>
                 "Status: Aufgabe vorhanden, aber dieses angemeldete Konto darf sie nicht verwenden. Bitte aus der normalen Anmeldung erneut einrichten.",
+            AdminHelperState.WrongAccount =>
+                "Status: Aufgabe gehört einem anderen Windows-Konto. Bitte aus der normalen Anmeldung erneut einrichten.",
             AdminHelperState.HelperMissing =>
                 "Status: Aufgabe vorhanden, Helferdatei fehlt.",
             _ =>
@@ -45,7 +49,7 @@ public static class AdminHelperControl
         var helperExists = File.Exists(AppPaths.InstalledHelperPath);
         if (taskState == AdminHelperState.Ready && helperExists)
         {
-            return AdminHelperState.Ready;
+            return TaskRunsAsCurrentUser() ? AdminHelperState.Ready : AdminHelperState.WrongAccount;
         }
 
         if (taskState == AdminHelperState.AccessDenied)
@@ -104,7 +108,7 @@ public static class AdminHelperControl
         return principal.IsInRole(WindowsBuiltInRole.Administrator);
     }
 
-    public static void InstallFromElevatedProcess(string helperSourcePath, string? interactiveUser = null)
+    public static void InstallFromElevatedProcess(string helperSourcePath, string? interactiveUser = null, string? queueDirectory = null)
     {
         if (!IsCurrentProcessElevated())
         {
@@ -117,11 +121,15 @@ public static class AdminHelperControl
         }
 
         var user = InteractiveUser.ResolveForSetup(interactiveUser);
+        var queue = string.IsNullOrWhiteSpace(queueDirectory)
+            ? InteractiveUser.QueueDirectoryFor(user)
+            : queueDirectory.Trim();
 
         Directory.CreateDirectory(AppPaths.InstalledHelperDirectory);
         CopyHelperPayload(helperSourcePath, AppPaths.InstalledHelperDirectory);
-        RegisterTask(AppPaths.InstalledHelperPath, user);
+        RegisterTask(AppPaths.InstalledHelperPath, user, queue);
         GrantTaskAccess(user);
+        EnsureTaskRunsAs(user);
     }
 
     public static void UninstallFromElevatedProcess()
@@ -227,10 +235,10 @@ public static class AdminHelperControl
         }
     }
 
-    private static void RegisterTask(string helperPath, string user)
+    private static void RegisterTask(string helperPath, string user, string queueDirectory)
     {
         var xmlPath = Path.Combine(Path.GetTempPath(), "TaskleistenStarter-AdminHelper.xml");
-        File.WriteAllText(xmlPath, BuildTaskXml(helperPath, user), System.Text.Encoding.Unicode);
+        File.WriteAllText(xmlPath, BuildTaskXml(helperPath, user, queueDirectory), System.Text.Encoding.Unicode);
         try
         {
             RunSchtasks("/Create /TN \"" + TaskName + "\" /XML \"" + xmlPath + "\" /F", ignoreErrors: false);
@@ -241,10 +249,11 @@ public static class AdminHelperControl
         }
     }
 
-    internal static string BuildTaskXml(string helperPath, string userId)
+    internal static string BuildTaskXml(string helperPath, string userId, string queueDirectory)
     {
         var escapedPath = System.Security.SecurityElement.Escape(helperPath) ?? helperPath;
         var escapedUser = System.Security.SecurityElement.Escape(userId) ?? userId;
+        var escapedQueue = System.Security.SecurityElement.Escape(queueDirectory) ?? queueDirectory;
         return
             "<?xml version=\"1.0\" encoding=\"UTF-16\"?>" +
             "<Task version=\"1.4\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">" +
@@ -270,8 +279,49 @@ public static class AdminHelperControl
             "<ExecutionTimeLimit>PT2M</ExecutionTimeLimit>" +
             "<Priority>7</Priority>" +
             "</Settings>" +
-            "<Actions Context=\"Author\"><Exec><Command>" + escapedPath + "</Command></Exec></Actions>" +
+            "<Actions Context=\"Author\"><Exec><Command>" + escapedPath + "</Command><Arguments>--queue \"" + escapedQueue + "\"</Arguments></Exec></Actions>" +
             "</Task>";
+    }
+
+    private static bool TaskRunsAsCurrentUser()
+    {
+        var principal = TryReadTaskPrincipal();
+        if (string.IsNullOrWhiteSpace(principal))
+        {
+            return false;
+        }
+
+        return InteractiveUser.SameAccount(principal, InteractiveUser.CurrentAccount())
+               || InteractiveUser.SameAccount(principal, WindowsIdentity.GetCurrent().Name);
+    }
+
+    private static void EnsureTaskRunsAs(string user)
+    {
+        var principal = TryReadTaskPrincipal();
+        if (string.IsNullOrWhiteSpace(principal) || !InteractiveUser.SameAccount(principal, user))
+        {
+            throw new InvalidOperationException(
+                "Die Aufgabe TaskleistenStarter-AdminHelper wurde nicht für das angemeldete Konto " + user + " eingetragen.");
+        }
+    }
+
+    private static string? TryReadTaskPrincipal()
+    {
+        try
+        {
+            var schedulerType = Type.GetTypeFromProgID("Schedule.Service")
+                               ?? throw new InvalidOperationException("Die Aufgabenplanung ist nicht verfügbar.");
+            dynamic scheduler = Activator.CreateInstance(schedulerType)
+                                ?? throw new InvalidOperationException("Die Aufgabenplanung ist nicht verfügbar.");
+            scheduler.Connect();
+            var folder = scheduler.GetFolder("\\");
+            var task = folder.GetTask(TaskName);
+            return (string)task.Definition.Principal.UserId;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     private static AdminHelperState QueryTaskState()
