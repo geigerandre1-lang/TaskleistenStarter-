@@ -237,7 +237,7 @@ public partial class App : Application
             if (!AdminHelperControl.IsCurrentProcessElevated())
             {
                 var user = string.IsNullOrWhiteSpace(forUser)
-                    ? Environment.UserDomainName + "\\" + Environment.UserName
+                    ? InteractiveUser.CurrentAccount()
                     : forUser;
                 var psi = new ProcessStartInfo
                 {

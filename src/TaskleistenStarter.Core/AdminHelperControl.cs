@@ -9,6 +9,36 @@ public static class AdminHelperControl
 
     public static bool IsHelperInstalled() => GetHelperState() == AdminHelperState.Ready;
 
+    public static string DescribeHelperState()
+    {
+        return GetHelperState() switch
+        {
+            AdminHelperState.Ready =>
+                "Admin-Helfer ist eingerichtet: freigegebene Administratorstarts ohne erneute Abfrage.",
+            AdminHelperState.AccessDenied =>
+                "Die Aufgabe TaskleistenStarter-AdminHelper ist vorhanden, aber dieses angemeldete Konto darf sie nicht lesen oder starten. Bitte den Admin-Helfer aus der normalen Anmeldung erneut einrichten.",
+            AdminHelperState.HelperMissing =>
+                "Die Aufgabe TaskleistenStarter-AdminHelper ist vorhanden, aber die Helferdatei fehlt: " + AppPaths.InstalledHelperPath,
+            _ =>
+                "Admin-Helfer ist noch nicht eingerichtet. Administratorstarts fragen dann jedes Mal per UAC nach. Einrichtung unter Einstellungen."
+        };
+    }
+
+    public static string DescribeHelperStateShort()
+    {
+        return GetHelperState() switch
+        {
+            AdminHelperState.Ready =>
+                "Status: eingerichtet. Freigegebene Administratorstarts laufen ohne weitere UAC-Abfrage.",
+            AdminHelperState.AccessDenied =>
+                "Status: Aufgabe vorhanden, aber dieses angemeldete Konto darf sie nicht verwenden. Bitte aus der normalen Anmeldung erneut einrichten.",
+            AdminHelperState.HelperMissing =>
+                "Status: Aufgabe vorhanden, Helferdatei fehlt.",
+            _ =>
+                "Status: nicht eingerichtet. Administratorstarts verwenden die normale Windows-Abfrage."
+        };
+    }
+
     public static AdminHelperState GetHelperState()
     {
         var taskState = QueryTaskState();
@@ -86,9 +116,7 @@ public static class AdminHelperControl
             throw new FileNotFoundException("Die Admin-Helfer-Datei wurde nicht gefunden.", helperSourcePath);
         }
 
-        var user = string.IsNullOrWhiteSpace(interactiveUser)
-            ? WindowsIdentity.GetCurrent().Name
-            : interactiveUser.Trim();
+        var user = InteractiveUser.ResolveForSetup(interactiveUser);
 
         Directory.CreateDirectory(AppPaths.InstalledHelperDirectory);
         CopyHelperPayload(helperSourcePath, AppPaths.InstalledHelperDirectory);
@@ -136,7 +164,7 @@ public static class AdminHelperControl
         if (!TryRunTask())
         {
             queue.Complete(request.Id);
-            throw new InvalidOperationException("Der Admin-Helfer konnte nicht gestartet werden.");
+            throw new UnauthorizedAccessException("Der Admin-Helfer konnte nicht gestartet werden.");
         }
 
         var deadline = DateTime.UtcNow + timeout;
