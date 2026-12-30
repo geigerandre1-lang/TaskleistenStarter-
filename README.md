@@ -106,7 +106,11 @@ Dabei passiert Folgendes:
 - Der Helfer `TaskleistenStarter.AdminHelper.exe` wird nach `%ProgramFiles%\TaskleistenStarter` kopiert.
 - In der Windows-Aufgabenplanung entsteht die Aufgabe `TaskleistenStarter-AdminHelper` mit höchsten Rechten für das angemeldete Benutzerkonto, auch wenn die UAC-Abfrage mit einem anderen Administratorkonto bestätigt wurde.
 - Das angemeldete Konto erhält das Recht, diese Aufgabe zu starten.
-- Spätere freigegebene Administratorstarts starten diese Aufgabe. Windows fragt dann nicht erneut.
+- Die Aufgabe erhält den Warteschlangenordner des angemeldeten Kontos. Der Helfer liest die Anfrage dort und schreibt das Ergebnis zurück.
+- Spätere freigegebene Administratorstarts starten diese Aufgabe. Windows fragt dann nicht erneut, wenn der Helfer selbst mit Administratorrechten läuft.
+- Läuft der Helfer nur mit normalen Rechten, startet er das Programm nicht als Administrator. Der Starter verwendet dann die normale Windows-Abfrage.
+- Ein erfolgreicher Administratorstart ist an der Fensterzeile erkennbar, zum Beispiel `Administrator: C:\Windows\System32\cmd.exe`.
+- Wenn die Aufgabe für ein anderes Konto eingetragen ist, wartet der Starter nicht 20 Sekunden. Er meldet das und verwendet die normale Windows-Abfrage.
 - Wenn die Aufgabe vorhanden ist, der Start aber scheitert, steht der Grund in `%LOCALAPPDATA%\TaskleistenStarter\admin-last-error.txt`.
 
 Der Helfer startet nur:

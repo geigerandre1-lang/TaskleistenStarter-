@@ -136,7 +136,7 @@ public partial class SettingsWindow : Window
             var psi = new ProcessStartInfo
             {
                 FileName = Environment.ProcessPath ?? "TaskleistenStarter.exe",
-                Arguments = "--install-admin-helper --for-user \"" + InteractiveUser.CurrentAccount() + "\"",
+                Arguments = "--install-admin-helper --for-user \"" + InteractiveUser.CurrentAccount() + "\" --queue \"" + AppPaths.DefaultQueueRoot + "\"",
                 UseShellExecute = true,
                 Verb = "runas"
             };

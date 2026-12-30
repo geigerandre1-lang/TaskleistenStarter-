@@ -139,6 +139,9 @@ public sealed class AdminAndLaunchTests : IDisposable
         var install = CommandLine.Parse(new[] { "--install-admin-helper", "--for-user", @"PC\Andre" });
         Assert.True(install.InstallAdminHelper);
         Assert.Equal(@"PC\Andre", install.ForUser);
+
+        var withQueue = CommandLine.Parse(new[] { "--install-admin-helper", "--for-user", @"PC\Andre", "--queue", @"C:\Users\Andre\AppData\Local\TaskleistenStarter\admin-queue" });
+        Assert.Equal(@"C:\Users\Andre\AppData\Local\TaskleistenStarter\admin-queue", withQueue.QueueDirectory);
     }
 
     [Fact]

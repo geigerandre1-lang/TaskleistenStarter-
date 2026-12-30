@@ -28,7 +28,7 @@ public partial class App : Application
 
         if (command.InstallAdminHelper)
         {
-            RunHelperInstall(command.ForUser);
+            RunHelperInstall(command.ForUser, command.QueueDirectory);
             return;
         }
 
@@ -230,7 +230,7 @@ public partial class App : Application
         }
     }
 
-    private void RunHelperInstall(string? forUser)
+    private void RunHelperInstall(string? forUser, string? queueDirectory)
     {
         try
         {
@@ -239,10 +239,13 @@ public partial class App : Application
                 var user = string.IsNullOrWhiteSpace(forUser)
                     ? InteractiveUser.CurrentAccount()
                     : forUser;
+                var queue = string.IsNullOrWhiteSpace(queueDirectory)
+                    ? AppPaths.DefaultQueueRoot
+                    : queueDirectory;
                 var psi = new ProcessStartInfo
                 {
                     FileName = Environment.ProcessPath ?? "TaskleistenStarter.exe",
-                    Arguments = "--install-admin-helper --for-user \"" + user + "\"",
+                    Arguments = "--install-admin-helper --for-user \"" + user + "\" --queue \"" + queue + "\"",
                     UseShellExecute = true,
                     Verb = "runas"
                 };
@@ -252,7 +255,7 @@ public partial class App : Application
             }
 
             var helper = AdminHelperControl.FindHelperSource(AppContext.BaseDirectory);
-            AdminHelperControl.InstallFromElevatedProcess(helper, forUser);
+            AdminHelperControl.InstallFromElevatedProcess(helper, forUser, queueDirectory);
             MessageBox.Show(
                 "Der Admin-Helfer wurde eingerichtet.\n\nAb jetzt starten freigegebene Administrator-Einträge ohne erneute UAC-Abfrage. Die Windows-Aufgabenplanung enthält den Eintrag \"TaskleistenStarter-AdminHelper\".",
                 "Taskleisten-Starter",

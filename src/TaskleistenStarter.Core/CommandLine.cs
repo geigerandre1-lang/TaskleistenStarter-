@@ -9,6 +9,7 @@ public sealed class CommandLine
     public bool CreateShortcuts { get; init; }
     public string? ShortcutDirectory { get; init; }
     public string? ForUser { get; init; }
+    public string? QueueDirectory { get; init; }
 
     public static CommandLine Parse(IReadOnlyList<string> args)
     {
@@ -19,6 +20,7 @@ public sealed class CommandLine
         var shortcuts = false;
         string? shortcutDir = null;
         string? forUser = null;
+        string? queueDirectory = null;
 
         for (var i = 0; i < args.Count; i++)
         {
@@ -55,6 +57,10 @@ public sealed class CommandLine
             {
                 forUser = RequireValue(args, ref i, arg);
             }
+            else if (arg is "--queue")
+            {
+                queueDirectory = RequireValue(args, ref i, arg);
+            }
         }
 
         return new CommandLine
@@ -65,7 +71,8 @@ public sealed class CommandLine
             EnsureSeeds = seeds,
             CreateShortcuts = shortcuts,
             ShortcutDirectory = shortcutDir,
-            ForUser = forUser
+            ForUser = forUser,
+            QueueDirectory = queueDirectory
         };
     }
 

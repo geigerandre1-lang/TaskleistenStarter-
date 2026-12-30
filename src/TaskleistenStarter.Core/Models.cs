@@ -84,7 +84,8 @@ public enum AdminHelperState
     NotInstalled,
     Ready,
     HelperMissing,
-    AccessDenied
+    AccessDenied,
+    WrongAccount
 }
 
 public sealed class ProfileSummary

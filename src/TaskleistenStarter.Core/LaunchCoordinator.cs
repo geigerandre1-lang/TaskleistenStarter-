@@ -57,9 +57,17 @@ public sealed class LaunchCoordinator
                     return;
                 }
 
-                throw new InvalidOperationException(string.IsNullOrWhiteSpace(result.Error)
-                    ? "Der Admin-Helfer hat den Start abgelehnt."
-                    : result.Error);
+                if (string.Equals(result.Error, AdminHelperControl.HelperNotElevatedError, StringComparison.Ordinal))
+                {
+                    AdminHelperControl.WriteAdminError(new InvalidOperationException(
+                        AdminHelperControl.HelperNotElevatedError + " Der Administratorstart wird mit der normalen Windows-Abfrage versucht."));
+                }
+                else
+                {
+                    throw new InvalidOperationException(string.IsNullOrWhiteSpace(result.Error)
+                        ? "Der Admin-Helfer hat den Start abgelehnt."
+                        : result.Error);
+                }
             }
             catch (Exception ex) when (ex is not InvalidOperationException)
             {
@@ -67,11 +75,17 @@ public sealed class LaunchCoordinator
                 // Fall back to the normal Windows elevation prompt.
             }
         }
-        else if (helperState is AdminHelperState.AccessDenied or AdminHelperState.HelperMissing)
+        else if (helperState is AdminHelperState.AccessDenied or AdminHelperState.HelperMissing or AdminHelperState.WrongAccount)
         {
-            var message = helperState == AdminHelperState.AccessDenied
-                ? "Die Aufgabe TaskleistenStarter-AdminHelper ist vorhanden, aber dieses Windows-Konto darf sie nicht starten. Der Administratorstart wird deshalb mit der normalen Windows-Abfrage versucht."
-                : "Die Aufgabe TaskleistenStarter-AdminHelper ist vorhanden, aber die Helferdatei fehlt: " + AppPaths.InstalledHelperPath;
+            var message = helperState switch
+            {
+                AdminHelperState.AccessDenied =>
+                    "Die Aufgabe TaskleistenStarter-AdminHelper ist vorhanden, aber dieses Windows-Konto darf sie nicht starten. Der Administratorstart wird deshalb mit der normalen Windows-Abfrage versucht.",
+                AdminHelperState.WrongAccount =>
+                    "Die Aufgabe TaskleistenStarter-AdminHelper ist für ein anderes Windows-Konto eingetragen. Der Helfer sieht die Anfrage dieses angemeldeten Kontos deshalb nicht. Der Administratorstart wird mit der normalen Windows-Abfrage versucht.",
+                _ =>
+                    "Die Aufgabe TaskleistenStarter-AdminHelper ist vorhanden, aber die Helferdatei fehlt: " + AppPaths.InstalledHelperPath
+            };
             AdminHelperControl.WriteAdminError(new InvalidOperationException(message));
         }
 

@@ -71,6 +71,34 @@ public static class InteractiveUser
         }
     }
 
+    public static string QueueDirectoryFor(string account)
+    {
+        var localAppData = TryGetLocalAppData(account)
+                           ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        return Path.Combine(localAppData, AppPaths.ProductFolderName, "admin-queue");
+    }
+
+    public static string? TryGetLocalAppData(string account)
+    {
+        try
+        {
+            var sid = ((SecurityIdentifier)new NTAccount(account).Translate(typeof(SecurityIdentifier))).Value;
+            using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(
+                @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\" + sid);
+            var profile = key?.GetValue("ProfileImagePath") as string;
+            if (string.IsNullOrWhiteSpace(profile))
+            {
+                return null;
+            }
+
+            return Path.Combine(Environment.ExpandEnvironmentVariables(profile), "AppData", "Local");
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
     public static string? TryGetSessionAccount()
     {
         try
