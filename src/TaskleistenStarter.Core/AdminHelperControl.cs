@@ -6,6 +6,7 @@ namespace TaskleistenStarter.Core;
 public static class AdminHelperControl
 {
     public const string TaskName = "TaskleistenStarter-AdminHelper";
+    public const string HelperNotElevatedError = "Der Admin-Helfer läuft nicht mit Administratorrechten.";
 
     public static bool IsHelperInstalled() => GetHelperState() == AdminHelperState.Ready;
 

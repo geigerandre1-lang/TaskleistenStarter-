@@ -57,9 +57,17 @@ public sealed class LaunchCoordinator
                     return;
                 }
 
-                throw new InvalidOperationException(string.IsNullOrWhiteSpace(result.Error)
-                    ? "Der Admin-Helfer hat den Start abgelehnt."
-                    : result.Error);
+                if (string.Equals(result.Error, AdminHelperControl.HelperNotElevatedError, StringComparison.Ordinal))
+                {
+                    AdminHelperControl.WriteAdminError(new InvalidOperationException(
+                        AdminHelperControl.HelperNotElevatedError + " Der Administratorstart wird mit der normalen Windows-Abfrage versucht."));
+                }
+                else
+                {
+                    throw new InvalidOperationException(string.IsNullOrWhiteSpace(result.Error)
+                        ? "Der Admin-Helfer hat den Start abgelehnt."
+                        : result.Error);
+                }
             }
             catch (Exception ex) when (ex is not InvalidOperationException)
             {

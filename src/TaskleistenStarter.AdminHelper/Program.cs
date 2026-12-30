@@ -15,10 +15,16 @@ internal static class Program
                 Path.Combine(queue.QueueDirectory, "helper-last-run.txt"),
                 DateTime.Now.ToString("s") + Environment.NewLine +
                 "user=" + InteractiveUser.CurrentAccount() + Environment.NewLine +
+                "elevated=" + AdminHelperControl.IsCurrentProcessElevated() + Environment.NewLine +
                 "queue=" + queue.QueueDirectory + Environment.NewLine);
             var store = ConfigStore.CreateDefault();
             queue.ProcessPending(store, (request, _) =>
             {
+                if (!AdminHelperControl.IsCurrentProcessElevated())
+                {
+                    throw new InvalidOperationException(AdminHelperControl.HelperNotElevatedError);
+                }
+
                 ProgramStarter.StartAlreadyElevated(request.Path, request.Arguments, request.WorkingDirectory);
             });
             return 0;
